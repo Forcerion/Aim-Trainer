@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu de Réflexe Avancé</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="welcome">
+    <div class="menu-box">
+      <h1>🎯 Jeu de Réflexe</h1>
+      <p>Tirez sur les cibles rouges, évitez les pièges jaunes !</p>
+
+      <h2>⚙️ Paramètres du jeu</h2>
+
+      <div class="setting-group">
+        <label>Délai avant apparition (ms) : <span id="delayValue">1000</span></label>
+        <input type="range" id="delayInput" min="100" max="3000" value="1000">
+        <small>Plus court = plus difficile</small>
+      </div>
+
+      <div class="setting-group">
+        <label>Taille des cibles (px) : <span id="sizeValue">50</span></label>
+        <input type="range" id="sizeInput" min="20" max="150" value="50">
+        <small>Plus petit = plus difficile</small>
+      </div>
+
+      <div class="setting-group">
+        <label>Vitesse des cibles (px/s) : <span id="speedValue">0</span></label>
+        <input type="range" id="speedInput" min="0" max="500" value="0">
+        <small>Plus rapide = plus difficile</small>
+      </div>
+
+      <div class="setting-group">
+        <label>Sensibilité souris : <span id="sensitivityValue">1.0</span></label>
+        <input type="range" id="sensitivityInput" min="0.1" max="10" step="0.1" value="1">
+        <small>Bougez la souris pour tester</small>
+      </div>
+
+      <div class="setting-group">
+        <label>Niveau de difficulté :
+          <select id="difficultySelect">
+            <option value="1">🟢 Facile</option>
+            <option value="2" selected>🟡 Moyen</option>
+            <option value="3">🔴 Difficile</option>
+            <option value="4">💀 Expert</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <label>
+          <input type="checkbox" id="enableTraps" checked>
+          🟡 Activer les pièges jaunes
+        </label>
+        <small>Décochez pour jouer sans pièges</small>
+      </div>
+
+      <div class="setting-group">
+        <label>🎵 URL YouTube (vidéo ou playlist) :</label>
+        <input type="text" id="musicUrl" placeholder="https://www.youtube.com/watch?v=... ou playlist">
+        <small>Supporte les vidéos individuelles et les playlists</small>
+      </div>
+
+      <div class="setting-group">
+        <label>⏱️ Durée du jeu (secondes) : <span id="gameDurationValue">60</span></label>
+        <input type="range" id="gameDurationInput" min="30" max="300" value="60">
+      </div>
+
+      <button id="startBtn">🚀 Lancer le jeu</button>
+      <button id="resetBtn">🔄 Réinitialiser</button>
+      
+      <!-- Preview des paramètres -->
+      <div class="preview-section">
+        <h3>🔍 Aperçu</h3>
+        <div id="previewArea">
+          <div id="previewTarget" class="target normal"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Guide des cibles -->
+    <div class="targets-guide">
+      <h3>🎯 Guide des Cibles</h3>
+      <div class="target-info">
+        <div class="target-example normal"></div>
+        <div class="target-description">
+          <strong>Cible Normale</strong><br>
+          Cliquer: <span class="score-positive">+1 point</span>
+        </div>
+      </div>
+      <div class="target-info">
+        <div class="target-example trap"></div>
+        <div class="target-description">
+          <strong>Piège</strong><br>
+          Cliquer: <span class="score-negative">-3 points</span>
+        </div>
+      </div>
+      <div class="target-info">
+        <div class="target-example bonus"></div>
+        <div class="target-description">
+          <strong>Bonus</strong><br>
+          Cliquer: <span class="score-positive">+3 points</span>
+        </div>
+      </div>
+      <div class="miss-info">
+        <div class="miss-icon">❌</div>
+        <div class="target-description">
+          <strong>Clic dans le vide</strong><br>
+          <span class="score-negative">-2 points</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameContainer" class="hidden">
+    <div id="hud">
+      <div class="hud-item">🎯 Score : <span id="score">0</span></div>
+      <div class="hud-item">⏱️ Temps : <span id="timer">60</span>s</div>
+      <div class="hud-item">📊 Niveau : <span id="level">Moyen</span></div>
+      <div class="hud-item">🎵 <span id="musicStatus">Aucune musique</span></div>
+    </div>
+    
+    <div id="gameStats" class="hidden">
+      <div class="stats-item">🎯 Précision : <span id="accuracy">0</span>%</div>
+      <div class="stats-item">⚡ Réflexes : <span id="avgReaction">0</span>ms</div>
+    </div>
+
+    <div id="game"></div>
+    
+    <div id="pauseMenu" class="hidden">
+      <div class="pause-box">
+        <h2>⏸️ Jeu en pause</h2>
+        <div class="pause-setting">
+          <label>🎵 Nouvelle musique YouTube :</label>
+          <input type="text" id="pauseMusicUrl" placeholder="URL YouTube">
+          <button id="changeMusicBtn">🎵 Changer</button>
+        </div>
+        <div class="pause-setting">
+          <label>🔊 Volume : <span id="volumeValue">50</span>%</label>
+          <input type="range" id="volumeInput" min="0" max="100" value="50">
+        </div>
+        <button id="resumeBtn">▶️ Reprendre</button>
+        <button id="restartBtn">🔄 Recommencer</button>
+        <button id="quitBtn">🏠 Retour au menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameOverScreen" class="hidden">
+    <div class="gameover-box">
+      <h1>🏁 Fin du jeu !</h1>
+      <div class="final-stats">
+        <div class="stat">🎯 Score final : <span id="finalScore">0</span></div>
+        <div class="stat">📊 Précision : <span id="finalAccuracy">0</span>%</div>
+        <div class="stat">⚡ Temps de réaction moyen : <span id="finalReaction">0</span>ms</div>
+        <div class="stat">🏆 Meilleur score : <span id="bestScore">0</span></div>
+      </div>
+      <button id="playAgainBtn">🔄 Rejouer</button>
+      <button id="backToMenuBtn">🏠 Retour au menu</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  
+  <!-- Décorations de fond -->
+  <div class="background-decorations">
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+    <div class="decoration">@forcerion</div>
+  </div>
+</body>
+</html>
